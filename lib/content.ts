@@ -174,7 +174,7 @@ export const companyStory = {
   vision:
     "To be the technology partner founders call first, from their first landing page to the systems that run a company at scale.",
   story:
-    "Solvenyse Technologies started with a simple observation: most small and mid-sized businesses were stitching together freelancers for their website, a separate agency for ads, and nobody at all for their data. We built Solvenyse to close that gap — one team that can design a product, run the campaign that sells it, and show you the numbers that prove it worked.",
+    "Solvenys Technologies started with a simple observation: most small and mid-sized businesses were stitching together freelancers for their website, a separate agency for ads, and nobody at all for their data. We built Solvenyse to close that gap — one team that can design a product, run the campaign that sells it, and show you the numbers that prove it worked.",
 };
 
 // PLACEHOLDER: replace with real core values copy
@@ -204,14 +204,14 @@ export const coreValues = [
 // PLACEHOLDER: replace with real team members, photos, and roles
 export const teamMembers = [
   { name: "S. Mohammed Yaaseen", role: "Founder & CEO" },
-  { name: "Aisha Ram", role: "Lead Product Engineer" },
-  { name: "Karthik Suresh", role: "Performance Marketing Lead" },
+  { name: "Arifeen", role: "Lead Product Engineer" },
+  { name: "Kishore kumar ", role: "Performance Marketing Lead" },
   { name: "Meera Nair", role: "Data & Analytics Lead" },
 ] as const;
 
 // PLACEHOLDER: replace with your real milestones
 export const milestones = [
-  { year: "2022", title: "Solvenyse founded", description: "Started as a two-person web development shop." },
+  { year: "2022", title: "Solvenys founded", description: "Started as a two-person web development shop." },
   { year: "2023", title: "Added performance marketing", description: "Launched the Meta Ads practice after client demand." },
   { year: "2024", title: "Analytics practice launched", description: "Built our first internal dashboard product, then opened it up to clients." },
   { year: "2025", title: "Social media desk opens", description: "Started managing full social calendars for retained clients." },

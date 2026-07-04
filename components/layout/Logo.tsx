@@ -5,12 +5,12 @@ export default function Logo({ variant = "light" }: { variant?: "light" | "dark"
   return (
     <Link
       href="/"
-      aria-label="Solvenyse Technologies home"
+      aria-label="Solvenys Technologies home"
       className="group flex items-center gap-2.5"
     >
       <Image
         src="/images/logo-mark.png"
-        alt="Solvenyse Technologies"
+        alt="Solvenys Technologies"
         width={44}
         height={44}
         priority
@@ -21,7 +21,7 @@ export default function Logo({ variant = "light" }: { variant?: "light" | "dark"
           variant === "light" ? "text-white" : "text-ink-600"
         }`}
       >
-        Solvenyse
+        Solvenys
         <span className="text-signal">.</span>
       </span>
     </Link>

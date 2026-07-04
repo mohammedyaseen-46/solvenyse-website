@@ -8,11 +8,11 @@
  */
 
 export const siteConfig = {
-  name: "Solvenyse Technologies",
-  shortName: "Solvenyse",
+  name: "Solvenys Technologies",
+  shortName: "Solvenys",
   tagline: "Solutions that drive future.",
   description:
-    "Solvenyse Technologies builds web & app products, runs performance ad campaigns, and turns data into decisions for growing businesses.",
+    "Solvenys Technologies builds web & app products, runs performance ad campaigns, and turns data into decisions for growing businesses.",
   url: "https://www.solvenyse.com", // PLACEHOLDER: replace with real production domain once live
 
   founder: {

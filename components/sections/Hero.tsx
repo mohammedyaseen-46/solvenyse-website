@@ -41,7 +41,7 @@ export default function Hero() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-xl text-base text-silver-300 sm:text-lg">
-            Solvenyse Technologies builds web & app products, runs performance ad
+            Solvenys Technologies builds web & app products, runs performance ad
             campaigns, and turns your data into decisions — under one roof, without
             the agency runaround.
           </p>

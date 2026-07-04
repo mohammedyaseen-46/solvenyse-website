@@ -10,7 +10,7 @@ import CtaBanner from "@/components/sections/CtaBanner";
 export const metadata: Metadata = {
   title: "Web & App Development, Meta Ads & Analytics Agency",
   description:
-    "Solvenyse Technologies builds web & app products, runs Meta ad campaigns, and turns your data into decisions. Get a free consultation today.",
+    "Solvenys Technologies builds web & app products, runs Meta ad campaigns, and turns your data into decisions. Get a free consultation today.",
   alternates: { canonical: "/" },
 };
 
