@@ -60,11 +60,30 @@ export default function ContactForm() {
    * with the actual POST request.
    */
   async function onSubmit(values: ContactFormValues) {
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    console.log("Contact form submitted:", values);
+  try {
+    const response = await fetch("/api/contact", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(values),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Failed to send message");
+    }
+
+    console.log(result);
+
     setSubmitted(true);
     reset();
+  } catch (error) {
+    console.error(error);
+    alert("Something went wrong. Please try again.");
   }
+}
 
   if (submitted) {
     return (

@@ -21,9 +21,9 @@ export const siteConfig = {
   },
 
   contact: {
-    email: "solvenysetechnologies@gmail.com",
-    salesEmail: "solvenysetechnologies@gmail.com",
-    careersEmail: "solvenysetechnologies@gmail.com",
+    email: "solvenystechnologies@gmail.com",
+    salesEmail: "solvenystechnologies@gmail.com",
+    careersEmail: "solvenystechnologies@gmail.com",
     phoneDisplay: "+91 94440 82253",
     phoneHref: "tel:+919444082253",
     whatsappNumber: "919444082253", // digits only, no + or spaces, for wa.me links
@@ -37,7 +37,7 @@ export const siteConfig = {
   },
 
   social: {
-    instagram: "https://instagram.com/solvenyse_technologies",
+    instagram: "https://instagram.com/solvenys_technologies",
     // PLACEHOLDER: add these once the accounts exist
     linkedin: "https://linkedin.com/company/solvenyse",
     twitter: "https://x.com/solvenyse",
