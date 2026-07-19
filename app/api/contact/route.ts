@@ -1,79 +1,76 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getMongoClientPromise } from "@/lib/mongodb";
-import { getMailTransporter } from "@/lib/mailer";
-import { siteConfig } from "@/lib/site-config";
+import { supabaseServer } from "@/lib/supabase-server";
+import { Resend } from "resend";
 
-// Same validation rules as the client-side form in ContactForm.tsx —
-// server-side validation is what actually protects the database, since
-// client-side checks can always be bypassed.
+const resend = new Resend(process.env.RESEND_API_KEY);
+
 const contactSchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
-  phone: z.string().optional().or(z.literal("")),
-  company: z.string().optional().or(z.literal("")),
-  service: z.string().min(1),
-  message: z.string().min(10),
+  name: z.string().trim().min(2, "Name is too short").max(100),
+  email: z.string().trim().email("Invalid email"),
+  phone: z.string().trim().max(20).optional().or(z.literal("")),
+  company: z.string().trim().max(150).optional().or(z.literal("")),
+  service: z.string().trim().max(100).optional().or(z.literal("")),
+  message: z.string().trim().min(10, "Message is too short").max(5000),
 });
 
-export async function POST(request: Request) {
-  let body: unknown;
+export async function POST(req: NextRequest) {
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
-  }
+    const body = await req.json();
+    const parsed = contactSchema.safeParse(body);
 
-  const parsed = contactSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Validation failed.", issues: parsed.error.flatten() },
-      { status: 422 }
-    );
-  }
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: parsed.error.flatten().fieldErrors },
+        { status: 400 }
+      );
+    }
 
-  const data = parsed.data;
-  const submittedAt = new Date();
+    const { name, email, phone, company, service, message } = parsed.data;
 
-  // 1. Save the submission to MongoDB first — this is the source of truth.
-  // If this fails, we tell the user and stop (no point emailing a lead
-  // we didn't manage to record).
-  try {
-    const client = await getMongoClientPromise();
-    const db = client.db(process.env.MONGODB_DB || "solvenys");
-    await db.collection("contact_submissions").insertOne({ ...data, submittedAt });
+    const { data, error } = await supabaseServer
+      .from("contact_submissions")
+      .insert([{ name, email, phone, company, service, message }])
+      .select()
+      .single();
+
+    if (error) {
+      console.error("Supabase insert error:", error);
+      return NextResponse.json(
+        { success: false, error: "Failed to save submission" },
+        { status: 500 }
+      );
+    }
+
+    // Send notification email — don't let email failure block a successful save
+    try {
+      await resend.emails.send({
+        from: "Solvenys Website <onboarding@resend.dev>", // swap once your domain is verified in Resend
+        to: process.env.NOTIFY_EMAIL!,
+        replyTo: email,
+        subject: `New contact form submission from ${name}`,
+        html: `
+          <h2>New Contact Submission</h2>
+          <p><strong>Name:</strong> ${name}</p>
+          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Phone:</strong> ${phone || "-"}</p>
+          <p><strong>Company:</strong> ${company || "-"}</p>
+          <p><strong>Service:</strong> ${service || "-"}</p>
+          <p><strong>Message:</strong></p>
+          <p>${message.replace(/\n/g, "<br/>")}</p>
+        `,
+      });
+    } catch (emailErr) {
+      console.error("Email notification failed:", emailErr);
+      // We don't return an error here — the submission was saved successfully
+    }
+
+    return NextResponse.json({ success: true, data }, { status: 201 });
   } catch (err) {
-    console.error("MongoDB insert failed:", err);
+    console.error("Contact route error:", err);
     return NextResponse.json(
-      { error: "We couldn't save your message right now. Please try again shortly, or email us directly." },
+      { success: false, error: "Something went wrong" },
       { status: 500 }
     );
   }
-
-  // 2. Send an email notification. This is best-effort: the submission is
-  // already safely stored above, so an email hiccup shouldn't make the
-  // form look like it failed to the person filling it out.
-  try {
-    const transporter = getMailTransporter();
-    await transporter.sendMail({
-      from: `"Solvenys Website" <${process.env.EMAIL_USER}>`,
-      to: siteConfig.contact.email,
-      replyTo: data.email,
-      subject: `New inquiry from ${data.name} — ${data.service}`,
-      text: [
-        `Name: ${data.name}`,
-        `Email: ${data.email}`,
-        `Phone: ${data.phone || "—"}`,
-        `Company: ${data.company || "—"}`,
-        `Service interested in: ${data.service}`,
-        "",
-        "Message:",
-        data.message,
-      ].join("\n"),
-    });
-  } catch (err) {
-    console.error("Email notification failed (submission was still saved to MongoDB):", err);
-  }
-
-  return NextResponse.json({ success: true });
 }
